@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { LandingJsonLd } from "@/components/shared/JsonLd";
 import { notFound } from "next/navigation";
 import {
   SolutionAudience,
@@ -23,7 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { solution } = await params;
   if (!isSolutionSlug(solution)) return {};
   const { metaTitle, metaDescription } = SOLUTION_PAGES[solution];
-  return { title: metaTitle, description: metaDescription };
+  return pageMeta({
+    title: metaTitle,
+    description: metaDescription,
+    path: `/solutions/${solution}`,
+  });
 }
 
 export default async function SolutionPage({ params }: Props) {
@@ -37,6 +43,13 @@ export default async function SolutionPage({ params }: Props) {
 
   return (
     <LandingPage>
+      <LandingJsonLd
+        name={`${solution.name} Software`}
+        description={solution.metaDescription}
+        path={`/solutions/${slug}`}
+        crumbs={[{ name: `${solution.name} Software`, path: `/solutions/${slug}` }]}
+        faqs={solution.faqs}
+      />
       {/* Scoped accent theme - recolors every token-based child on this page */}
       <div className={solution.theme}>
         <SolutionHero solution={solution} phone={phone} />

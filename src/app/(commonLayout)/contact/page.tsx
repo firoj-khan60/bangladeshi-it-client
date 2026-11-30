@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import {
   CalendarCheck,
   FileText,
@@ -13,11 +14,15 @@ import LeadForm from "@/components/modules/Landing/LeadForm";
 import { ECOMMERCE, SERVICES } from "@/lib/serviceMenu";
 import { getSiteSettings } from "@/services/siteSetting.services";
 
-export const metadata: Metadata = {
-  title: "Contact Us | Bangladeshi IT",
-  description:
-    "Talk to Bangladeshi IT about your website, e-commerce store, software or digital marketing project. We usually reply within 24 hours.",
-};
+const TITLE = "Contact Us | Bangladeshi IT";
+const DESCRIPTION =
+  "Talk to Bangladeshi IT about your website, e-commerce store, software or digital marketing project. We usually reply within 24 hours.";
+
+export const metadata: Metadata = pageMeta({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/contact",
+});
 
 // E-commerce + the 8 services from the navbar menu
 const CONTACT_SERVICES = [ECOMMERCE, ...SERVICES].map((service) => service.title);

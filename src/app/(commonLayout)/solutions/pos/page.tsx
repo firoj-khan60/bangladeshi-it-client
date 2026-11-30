@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { LandingJsonLd } from "@/components/shared/JsonLd";
 import PosHero from "@/components/modules/Landing/Pos/PosHero";
 import {
   BeforeAfter,
@@ -11,11 +13,15 @@ import { IndustryGrid } from "@/components/modules/Landing/Pos/PosIndustrySectio
 import { LandingPage } from "@/components/modules/Landing/shared";
 import { getSiteSettings } from "@/services/siteSetting.services";
 
-export const metadata: Metadata = {
-  title: "POS Software - Sale, Stock, Accounting ও HRM | Bangladeshi IT",
-  description:
-    "সুপার শপ, ফ্যাশন, ফার্মেসি, ইলেকট্রনিক্সসহ যেকোনো ব্যবসার জন্য POS Software - Sale, Purchase, Stock, Expense, Accounting ও HRM এক Dashboard-এ। ফ্রি ডেমো বুক করুন।",
-};
+const TITLE = "POS Software - Sale, Stock, Accounting ও HRM | Bangladeshi IT";
+const DESCRIPTION =
+  "সুপার শপ, ফ্যাশন, ফার্মেসি, ইলেকট্রনিক্সসহ যেকোনো ব্যবসার জন্য POS Software - Sale, Purchase, Stock, Expense, Accounting ও HRM এক Dashboard-এ। ফ্রি ডেমো বুক করুন।";
+
+export const metadata: Metadata = pageMeta({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/solutions/pos",
+});
 
 export default async function PosPage() {
   const phone = await getSiteSettings()
@@ -24,6 +30,12 @@ export default async function PosPage() {
 
   return (
     <LandingPage>
+      <LandingJsonLd
+        name="POS Software"
+        description={DESCRIPTION}
+        path="/solutions/pos"
+        crumbs={[{ name: "POS Software", path: "/solutions/pos" }]}
+      />
       <PosHero phone={phone} />
       <IndustryGrid
         title={
