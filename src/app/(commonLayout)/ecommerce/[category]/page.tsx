@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { LandingJsonLd } from "@/components/shared/JsonLd";
 import { notFound } from "next/navigation";
 import {
   CategoryFaqAndForm,
@@ -21,7 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
   if (!isCategorySlug(category)) return {};
   const { metaTitle, metaDescription } = CATEGORIES[category];
-  return { title: metaTitle, description: metaDescription };
+  return pageMeta({
+    title: metaTitle,
+    description: metaDescription,
+    path: `/ecommerce/${category}`,
+  });
 }
 
 export default async function EcommerceCategoryPage({ params }: Props) {
@@ -35,6 +41,13 @@ export default async function EcommerceCategoryPage({ params }: Props) {
 
   return (
     <LandingPage>
+      <LandingJsonLd
+        name={`${category.label} E-commerce Website`}
+        description={category.metaDescription}
+        path={`/ecommerce/${slug}`}
+        crumbs={[{ name: "E-commerce", path: "/ecommerce" }, { name: category.label, path: `/ecommerce/${slug}` }]}
+        faqs={category.faqs}
+      />
       {/* Scoped accent theme - recolors every token-based child on this page */}
       <div className={category.theme}>
         <CategoryHero category={category} phone={phone} />

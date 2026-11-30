@@ -1,6 +1,13 @@
 import DashboardNavbar from "@/components/modules/Dashboard/DashboardNavbar";
 import DashboardSidebar from "@/components/modules/Dashboard/DashboardSidebar";
 import React from "react";
+import type { Metadata } from "next";
+
+// Private area - keep it out of search engines
+export const metadata: Metadata = {
+  title: "Dashboard | Bangladeshi IT",
+  robots: { index: false, follow: false },
+};
 
 const RootDashboardLayout = async ({
   children,

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { LandingJsonLd } from "@/components/shared/JsonLd";
 import { notFound } from "next/navigation";
 import {
   ServiceChildren,
@@ -22,7 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { service } = await params;
   if (!isServiceSlug(service)) return {};
   const { metaTitle, metaDescription } = SERVICE_PAGES[service];
-  return { title: metaTitle, description: metaDescription };
+  return pageMeta({
+    title: metaTitle,
+    description: metaDescription,
+    path: `/services/${service}`,
+  });
 }
 
 export default async function ServicePage({ params }: Props) {
@@ -36,6 +42,13 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <LandingPage>
+      <LandingJsonLd
+        name={service.name}
+        description={service.metaDescription}
+        path={`/services/${slug}`}
+        crumbs={[{ name: "Services", path: "/services" }, { name: service.name, path: `/services/${slug}` }]}
+        faqs={service.faqs}
+      />
       {/* Scoped accent theme - recolors every token-based child on this page */}
       <div className={service.theme}>
         <ServiceHero service={service} phone={phone} />

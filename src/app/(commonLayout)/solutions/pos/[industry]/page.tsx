@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
+import { LandingJsonLd } from "@/components/shared/JsonLd";
 import { notFound } from "next/navigation";
 import {
   IndustryBeforeAfter,
@@ -22,7 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { industry } = await params;
   if (!isIndustrySlug(industry)) return {};
   const { metaTitle, metaDescription } = INDUSTRIES[industry];
-  return { title: metaTitle, description: metaDescription };
+  return pageMeta({
+    title: metaTitle,
+    description: metaDescription,
+    path: `/solutions/pos/${industry}`,
+  });
 }
 
 export default async function PosIndustryPage({ params }: Props) {
@@ -36,6 +42,13 @@ export default async function PosIndustryPage({ params }: Props) {
 
   return (
     <LandingPage>
+      <LandingJsonLd
+        name={`${industry.label} POS Software`}
+        description={industry.metaDescription}
+        path={`/solutions/pos/${slug}`}
+        crumbs={[{ name: "POS Software", path: "/solutions/pos" }, { name: industry.label, path: `/solutions/pos/${slug}` }]}
+        faqs={industry.faqs}
+      />
       {/* Scoped accent theme - recolors every token-based child on this page */}
       <div className={industry.theme}>
         <IndustryHero industry={industry} phone={phone} />

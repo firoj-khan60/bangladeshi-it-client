@@ -4,6 +4,8 @@ import { format } from "date-fns";
 import { Calendar, User } from "lucide-react";
 import { getBlogBySlug } from "@/services/blog.services";
 import { cn } from "@/lib/utils";
+import { absoluteUrl, pageMeta, plainText, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/shared/JsonLd";
 
 const proseClassNames = cn(
   "max-w-none text-slate-600 dark:text-slate-300 text-base leading-relaxed",
@@ -30,15 +32,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const blog = response?.data;
 
     if (!blog) {
-      return { title: "Article Not Found" };
+      return { title: "Article Not Found", robots: { index: false } };
     }
 
-    return {
+    return pageMeta({
       title: `${blog.title} | Bangladeshi IT Journal`,
-      description: blog.excerpt || undefined,
-    };
+      description: blog.excerpt || plainText(blog.content),
+      path: `/blogs/${blog.slug}`,
+      image: blog.coverImage,
+      type: "article",
+      publishedTime: blog.createdAt,
+      modifiedTime: blog.updatedAt,
+      authors: blog.author ? [blog.author] : undefined,
+    });
   } catch {
-    return { title: "Article | Bangladeshi IT Journal" };
+    return {
+      title: "Article | Bangladeshi IT Journal",
+      robots: { index: false },
+    };
   }
 }
 
@@ -84,8 +95,40 @@ export default async function BlogDetailsPage({ params }: Props) {
     );
   }
 
+  const url = absoluteUrl(`/blogs/${blog.slug}`);
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        headline: blog.title,
+        description: blog.excerpt || plainText(blog.content),
+        url,
+        mainEntityOfPage: url,
+        ...(blog.coverImage && { image: [blog.coverImage] }),
+        datePublished: blog.createdAt,
+        dateModified: blog.updatedAt,
+        author: blog.author
+          ? { "@type": "Person", name: blog.author }
+          : { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "bn-BD",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blogs") },
+          { "@type": "ListItem", position: 3, name: blog.title, item: url },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors duration-300">
+      <JsonLd data={articleJsonLd} />
       <section className="bg-slate-50 dark:bg-slate-900/50 pt-24 pb-16 border-b border-slate-100 dark:border-slate-800 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
         <div className="container mx-auto px-6 relative z-10 max-w-3xl">

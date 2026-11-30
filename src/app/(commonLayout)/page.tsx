@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { pageMeta, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import HeroSection from "@/components/modules/Home/HeroSection";
 import AboutSection from "@/components/modules/Home/AboutSection";
 import ClientLogoMarquee from "@/components/modules/Home/ClientLogoMarquee";
@@ -9,6 +11,12 @@ import ProcessSection from "@/components/modules/Home/ProcessSection";
 import Testimonials from "@/components/modules/Home/Testimonials";
 import FaqSection from "@/components/modules/Home/FaqSection";
 import CtaSection from "@/components/modules/Home/CtaSection";
+
+export const metadata: Metadata = pageMeta({
+  title: `${SITE_NAME} - Software, Web ও Digital Marketing Company in Bangladesh`,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 export default function HomePage() {
   // overflow-x-clip (not hidden): `hidden` makes this a scroll container,
